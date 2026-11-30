@@ -52,7 +52,8 @@ fun StoryboardBuilder.StateScene() = scene(
             index = 6,
             title = "Hello, State!",
         ),
-    )
+    ),
+    title = "State",
 ) {
     val currentState = transition.currentState.toValue()
     val index = currentState.index

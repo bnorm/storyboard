@@ -81,6 +81,7 @@ val PROTOBUF_SLIDES = listOf(
 @Suppress("FunctionName")
 fun StoryboardBuilder.ProtobufWarpScene() = warp(
     codeBlocks = PROTOBUF_SLIDES,
+    title = "Protobuf Warp",
     language = ProtobufV3,
     header = {
         Text("Code Scene")

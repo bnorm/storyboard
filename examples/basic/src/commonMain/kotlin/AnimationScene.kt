@@ -22,6 +22,7 @@ fun StoryboardBuilder.AnimationScene() = scene(
     frameCount = 6,
     enterTransition = enter(end = SceneEnter(alignment = Alignment.CenterEnd)),
     exitTransition = exit(end = SceneExit(alignment = Alignment.CenterEnd)),
+    title = "Animation",
 ) {
     fun <T> quick(): SpringSpec<T> = spring(stiffness = Spring.StiffnessVeryLow)
 

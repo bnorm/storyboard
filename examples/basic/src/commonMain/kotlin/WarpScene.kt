@@ -106,6 +106,7 @@ val TRACING_SLIDES = listOf(
 @Suppress("FunctionName")
 fun StoryboardBuilder.WarpScene() = warp(
     codeBlocks = TRACING_SLIDES,
+    title = "Warp",
     language = Kotlin,
     header = {
         Text("Code Scene")
