@@ -6,6 +6,8 @@ import kotlinx.collections.immutable.ImmutableList
 @Immutable
 public class Scene<T> internal constructor(
     public val index: Int,
+    /** Optional display title, shown as the column header in the overview. */
+    public val title: String?,
     public val frames: ImmutableList<T>,
     public val enterTransition: SceneEnterTransition,
     public val exitTransition: SceneExitTransition,

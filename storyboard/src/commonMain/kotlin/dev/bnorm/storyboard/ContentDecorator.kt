@@ -109,12 +109,14 @@ private class DecoratedStoryboardBuilder(
         frames: List<T>,
         enterTransition: SceneEnterTransition,
         exitTransition: SceneExitTransition,
+        title: String?,
         content: SceneContent<T>,
     ): Scene<T> {
         return upstream.scene(
             frames = frames,
             enterTransition = enterTransition,
             exitTransition = exitTransition,
+            title = title,
             content = content.decorated(decorator)
         )
     }

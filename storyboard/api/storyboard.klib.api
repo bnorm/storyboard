@@ -54,8 +54,8 @@ abstract interface <#A: out kotlin/Any?> dev.bnorm.storyboard/SceneScope { // de
 }
 
 abstract interface dev.bnorm.storyboard/StoryboardBuilder { // dev.bnorm.storyboard/StoryboardBuilder|null[0]
-    abstract fun <#A1: kotlin/Any?> scene(kotlin.collections/List<#A1>, dev.bnorm.storyboard/SceneEnterTransition = ..., dev.bnorm.storyboard/SceneExitTransition = ..., dev.bnorm.storyboard/SceneContent<#A1>): dev.bnorm.storyboard/Scene<#A1> // dev.bnorm.storyboard/StoryboardBuilder.scene|scene(kotlin.collections.List<0:0>;dev.bnorm.storyboard.SceneEnterTransition;dev.bnorm.storyboard.SceneExitTransition;dev.bnorm.storyboard.SceneContent<0:0>){0§<kotlin.Any?>}[0]
-    open fun scene(kotlin/Int = ..., dev.bnorm.storyboard/SceneEnterTransition = ..., dev.bnorm.storyboard/SceneExitTransition = ..., dev.bnorm.storyboard/SceneContent<kotlin/Int>): dev.bnorm.storyboard/Scene<kotlin/Int> // dev.bnorm.storyboard/StoryboardBuilder.scene|scene(kotlin.Int;dev.bnorm.storyboard.SceneEnterTransition;dev.bnorm.storyboard.SceneExitTransition;dev.bnorm.storyboard.SceneContent<kotlin.Int>){}[0]
+    abstract fun <#A1: kotlin/Any?> scene(kotlin.collections/List<#A1>, dev.bnorm.storyboard/SceneEnterTransition = ..., dev.bnorm.storyboard/SceneExitTransition = ..., kotlin/String? = ..., dev.bnorm.storyboard/SceneContent<#A1>): dev.bnorm.storyboard/Scene<#A1> // dev.bnorm.storyboard/StoryboardBuilder.scene|scene(kotlin.collections.List<0:0>;dev.bnorm.storyboard.SceneEnterTransition;dev.bnorm.storyboard.SceneExitTransition;kotlin.String?;dev.bnorm.storyboard.SceneContent<0:0>){0§<kotlin.Any?>}[0]
+    open fun scene(kotlin/Int = ..., dev.bnorm.storyboard/SceneEnterTransition = ..., dev.bnorm.storyboard/SceneExitTransition = ..., kotlin/String? = ..., dev.bnorm.storyboard/SceneContent<kotlin/Int>): dev.bnorm.storyboard/Scene<kotlin/Int> // dev.bnorm.storyboard/StoryboardBuilder.scene|scene(kotlin.Int;dev.bnorm.storyboard.SceneEnterTransition;dev.bnorm.storyboard.SceneExitTransition;kotlin.String?;dev.bnorm.storyboard.SceneContent<kotlin.Int>){}[0]
 }
 
 final class <#A: kotlin/Any?> dev.bnorm.storyboard/Scene : kotlin/Comparable<dev.bnorm.storyboard/Scene<*>> { // dev.bnorm.storyboard/Scene|null[0]
@@ -69,6 +69,8 @@ final class <#A: kotlin/Any?> dev.bnorm.storyboard/Scene : kotlin/Comparable<dev
         final fun <get-frames>(): kotlinx.collections.immutable/ImmutableList<#A> // dev.bnorm.storyboard/Scene.frames.<get-frames>|<get-frames>(){}[0]
     final val index // dev.bnorm.storyboard/Scene.index|{}index[0]
         final fun <get-index>(): kotlin/Int // dev.bnorm.storyboard/Scene.index.<get-index>|<get-index>(){}[0]
+    final val title // dev.bnorm.storyboard/Scene.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // dev.bnorm.storyboard/Scene.title.<get-title>|<get-title>(){}[0]
 
     final fun compareTo(dev.bnorm.storyboard/Scene<*>): kotlin/Int // dev.bnorm.storyboard/Scene.compareTo|compareTo(dev.bnorm.storyboard.Scene<*>){}[0]
 }
