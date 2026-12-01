@@ -44,4 +44,6 @@ kotlin {
 compose {
     resources.publicResClass = true
     desktop.application.mainClass = "Main_desktopKt"
+    // Lets the overview receive macOS trackpad pinch gestures.
+    desktop.application.jvmArgs += "--add-opens=java.desktop/com.apple.eawt.event=ALL-UNNAMED"
 }

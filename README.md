@@ -46,6 +46,21 @@ Snapshot documentation is available at [bnorm.github.io/storyboard/docs/api/late
 </p>
 </details>
 
+### Desktop overview zoom
+
+Ctrl/Cmd + scroll zooms the overview on all platforms.
+
+On macOS, trackpad pinch zoom needs access to a JDK-internal gesture API.
+To enable it, add this JVM argument to your desktop application:
+
+```kotlin
+compose.desktop {
+    application {
+        jvmArgs += "--add-opens=java.desktop/com.apple.eawt.event=ALL-UNNAMED"
+    }
+}
+```
+
 ## Examples
 
 [Various examples](examples) are available to demonstrate how to build Storyboards of
