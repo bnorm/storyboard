@@ -13,6 +13,7 @@ import dev.bnorm.storyboard.easel.overlay.EaselOverlay
 import dev.bnorm.storyboard.easel.overlay.EaselOverlayScope
 import dev.bnorm.storyboard.easel.overlay.OverlayNavigation
 import dev.bnorm.storyboard.easel.overview.EaselOverview
+import dev.bnorm.storyboard.easel.overview.LocalOverviewWindow
 import dev.bnorm.storyboard.plus
 
 @Composable
@@ -78,16 +79,18 @@ fun ApplicationScope.DesktopEasel(
         }
 
         decorator.decorate {
-            EaselOverview(animatic) {
-                EaselOverlay(
-                    overlay = {
-                        // Only display overlay navigation when *not* fullscreen.
-                        if (storyWindowState.placement != WindowPlacement.Fullscreen) {
-                            overlay()
+            CompositionLocalProvider(LocalOverviewWindow provides window) {
+                EaselOverview(animatic) {
+                    EaselOverlay(
+                        overlay = {
+                            // Only display overlay navigation when *not* fullscreen.
+                            if (storyWindowState.placement != WindowPlacement.Fullscreen) {
+                                overlay()
+                            }
                         }
+                    ) {
+                        Easel(animatic)
                     }
-                ) {
-                    Easel(animatic)
                 }
             }
         }
