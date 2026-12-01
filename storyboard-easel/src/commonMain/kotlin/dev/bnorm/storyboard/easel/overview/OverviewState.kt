@@ -44,6 +44,8 @@ internal class OverviewState internal constructor(
         val index: Int,
         val start: Boolean,
         val end: Boolean,
+        /** 1-based slide number of this column's first frame, counted across all scenes. */
+        val firstSlide: Int,
         /** 1-based slide range of this column's frames, like `12–18`, or null if it has no frames. */
         val subtitle: String?,
         val items: ImmutableList<StateItem<T>>,
@@ -78,6 +80,7 @@ internal class OverviewState internal constructor(
                     index = sceneIndex,
                     start = sceneIndex > 0,
                     end = sceneIndex < lastSceneIndex,
+                    firstSlide = first,
                     subtitle = subtitle,
                     items = scene.frames.mapIndexed { stateIndex, state ->
                         StateItem(

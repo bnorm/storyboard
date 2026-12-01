@@ -105,13 +105,16 @@ internal fun EaselOverviewInternal(
         }
 
         val currentIndex = overviewState.currentItem.index
+        val currentColumn = overviewState.columns[overviewState.currentColumnIndex]
+        // Global slide number, matching the column header ranges, then the scene,frame index.
+        val currentSlide = currentColumn.firstSlide + currentColumn.currentItemIndex
         Surface(
             modifier = Modifier.align(Alignment.BottomStart).alpha(0.75f).padding(32.dp),
             elevation = 4.dp,
             shape = RoundedCornerShape(8.dp),
         ) {
             Text(
-                text = currentIndex.toString(),
+                text = "$currentSlide · $currentIndex",
                 style = MaterialTheme.typography.h6,
                 modifier = Modifier.padding(8.dp),
             )
