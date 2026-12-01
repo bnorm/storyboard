@@ -40,11 +40,13 @@ fun dev.bnorm.storyboard.StoryboardBuilder.warp(
     exit: SceneExitTransition = SceneExit(alignment = Alignment.CenterEnd),
     header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    title: String? = null,
 ) {
     scene(
         frameCount = codeBlocks.size,
         enterTransition = enter,
-        exitTransition = exit
+        exitTransition = exit,
+        title = title,
     ) {
         // Build the diffList once and be ready.
         val diffList: List<DiffContents> = remember(codeBlocks, language) {

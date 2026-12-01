@@ -67,6 +67,7 @@ public final class dev/bnorm/storyboard/Scene : java/lang/Comparable {
 	public final fun getExitTransition ()Ldev/bnorm/storyboard/SceneExitTransition;
 	public final fun getFrames ()Lkotlinx/collections/immutable/ImmutableList;
 	public final fun getIndex ()I
+	public final fun getTitle ()Ljava/lang/String;
 }
 
 public abstract interface class dev/bnorm/storyboard/SceneContent {
@@ -144,9 +145,9 @@ public final class dev/bnorm/storyboard/Storyboard$Index : java/lang/Comparable 
 }
 
 public abstract interface class dev/bnorm/storyboard/StoryboardBuilder {
-	public fun scene (ILdev/bnorm/storyboard/SceneEnterTransition;Ldev/bnorm/storyboard/SceneExitTransition;Ldev/bnorm/storyboard/SceneContent;)Ldev/bnorm/storyboard/Scene;
-	public abstract fun scene (Ljava/util/List;Ldev/bnorm/storyboard/SceneEnterTransition;Ldev/bnorm/storyboard/SceneExitTransition;Ldev/bnorm/storyboard/SceneContent;)Ldev/bnorm/storyboard/Scene;
-	public static synthetic fun scene$default (Ldev/bnorm/storyboard/StoryboardBuilder;ILdev/bnorm/storyboard/SceneEnterTransition;Ldev/bnorm/storyboard/SceneExitTransition;Ldev/bnorm/storyboard/SceneContent;ILjava/lang/Object;)Ldev/bnorm/storyboard/Scene;
-	public static synthetic fun scene$default (Ldev/bnorm/storyboard/StoryboardBuilder;Ljava/util/List;Ldev/bnorm/storyboard/SceneEnterTransition;Ldev/bnorm/storyboard/SceneExitTransition;Ldev/bnorm/storyboard/SceneContent;ILjava/lang/Object;)Ldev/bnorm/storyboard/Scene;
+	public fun scene (ILdev/bnorm/storyboard/SceneEnterTransition;Ldev/bnorm/storyboard/SceneExitTransition;Ljava/lang/String;Ldev/bnorm/storyboard/SceneContent;)Ldev/bnorm/storyboard/Scene;
+	public abstract fun scene (Ljava/util/List;Ldev/bnorm/storyboard/SceneEnterTransition;Ldev/bnorm/storyboard/SceneExitTransition;Ljava/lang/String;Ldev/bnorm/storyboard/SceneContent;)Ldev/bnorm/storyboard/Scene;
+	public static synthetic fun scene$default (Ldev/bnorm/storyboard/StoryboardBuilder;ILdev/bnorm/storyboard/SceneEnterTransition;Ldev/bnorm/storyboard/SceneExitTransition;Ljava/lang/String;Ldev/bnorm/storyboard/SceneContent;ILjava/lang/Object;)Ldev/bnorm/storyboard/Scene;
+	public static synthetic fun scene$default (Ldev/bnorm/storyboard/StoryboardBuilder;Ljava/util/List;Ldev/bnorm/storyboard/SceneEnterTransition;Ldev/bnorm/storyboard/SceneExitTransition;Ljava/lang/String;Ldev/bnorm/storyboard/SceneContent;ILjava/lang/Object;)Ldev/bnorm/storyboard/Scene;
 }
 

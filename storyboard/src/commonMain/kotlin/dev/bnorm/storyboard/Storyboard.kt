@@ -78,10 +78,12 @@ private class StoryboardBuilderImpl : StoryboardBuilder {
         frames: List<T>,
         enterTransition: SceneEnterTransition,
         exitTransition: SceneExitTransition,
+        title: String?,
         content: SceneContent<T>,
     ): Scene<T> {
         val scene = Scene(
             index = scenes.size,
+            title = title,
             frames = frames.toImmutableList(),
             enterTransition = enterTransition,
             exitTransition = exitTransition,

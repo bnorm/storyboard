@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.*
 import dev.bnorm.storyboard.Frame
@@ -72,33 +73,54 @@ internal fun EaselOverviewInternal(
 
                 // TODO how to keep the user from scrolling to a start or end frame?
                 //  - invisible padding item with different content padding?
-                OverviewLazyColumn(
-                    state = vState,
-                    storyboard = animatic.storyboard,
-                    column = column,
-                    isVisible = isVisible,
-                    verticalPaddingDp = verticalPaddingDp,
-                    itemSize = itemSize,
-                    isCurrentColumn = isCurrentColumn,
-                    onClick = { itemIndex, item ->
-                        onClick(
-                            columnIndex = columnIndex,
-                            itemIndex = itemIndex,
-                            item = item
-                        )
-                    },
-                )
+                Box {
+                    OverviewLazyColumn(
+                        state = vState,
+                        storyboard = animatic.storyboard,
+                        column = column,
+                        isVisible = isVisible,
+                        verticalPaddingDp = verticalPaddingDp,
+                        itemSize = itemSize,
+                        isCurrentColumn = isCurrentColumn,
+                        onClick = { itemIndex, item ->
+                            onClick(
+                                columnIndex = columnIndex,
+                                itemIndex = itemIndex,
+                                item = item
+                            )
+                        },
+                    )
+
+                    // Overlaid so the header does not shift the column's vertical centering.
+                    ColumnHeader(
+                        title = column.scene.title,
+                        subtitle = column.subtitle,
+                        // Select the column's first frame. Empty columns have nothing to select.
+                        onClick = {
+                            if (column.items.isNotEmpty()) {
+                                overviewState.jumpTo(columnIndex, 0)
+                            }
+                        },
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .width(itemSize.width)
+                            .padding(top = 16.dp, start = 8.dp, end = 8.dp),
+                    )
+                }
             }
         }
 
         val currentIndex = overviewState.currentItem.index
+        val currentColumn = overviewState.columns[overviewState.currentColumnIndex]
+        // Global slide number, matching the column header ranges, then the scene,frame index.
+        val currentSlide = currentColumn.firstSlide + currentColumn.currentItemIndex
         Surface(
             modifier = Modifier.align(Alignment.BottomStart).alpha(0.75f).padding(32.dp),
             elevation = 4.dp,
             shape = RoundedCornerShape(8.dp),
         ) {
             Text(
-                text = currentIndex.toString(),
+                text = "$currentSlide · $currentIndex",
                 style = MaterialTheme.typography.h6,
                 modifier = Modifier.padding(8.dp),
             )
@@ -114,6 +136,43 @@ internal fun EaselOverviewInternal(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 8.dp)
         )
+    }
+}
+
+/**
+ * Header for a scene column. Shows the scene [title] if set and the slide-range [subtitle].
+ * Draws nothing when both are null. Clicking it calls [onClick].
+ */
+@Composable
+private fun ColumnHeader(
+    title: String?,
+    subtitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (title == null && subtitle == null) {
+        return
+    }
+    Surface(
+        modifier = modifier.alpha(0.75f),
+        elevation = 4.dp,
+        shape = RoundedCornerShape(8.dp),
+    ) {
+        // Clickable inside the Surface so its shape clips the ripple.
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .pointerHoverIcon(PointerIcon.Hand)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+        ) {
+            if (title != null) {
+                Text(title, style = MaterialTheme.typography.subtitle1, textAlign = TextAlign.Center, maxLines = 1)
+            }
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.caption, maxLines = 1)
+            }
+        }
     }
 }
 

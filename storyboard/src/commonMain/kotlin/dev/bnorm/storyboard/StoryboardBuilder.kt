@@ -9,6 +9,7 @@ public interface StoryboardBuilder {
         frames: List<T>,
         enterTransition: SceneEnterTransition = SceneEnterTransition.None,
         exitTransition: SceneExitTransition = SceneExitTransition.None,
+        title: String? = null,
         content: SceneContent<T>,
     ): Scene<T>
 
@@ -16,9 +17,10 @@ public interface StoryboardBuilder {
         frameCount: Int = 1,
         enterTransition: SceneEnterTransition = SceneEnterTransition.None,
         exitTransition: SceneExitTransition = SceneExitTransition.None,
+        title: String? = null,
         content: SceneContent<Int>,
     ): Scene<Int> {
         require(frameCount >= 0) { "frameCount must be greater than or equal to 0" }
-        return scene((0..<frameCount).toList(), enterTransition, exitTransition, content)
+        return scene((0..<frameCount).toList(), enterTransition, exitTransition, title, content)
     }
 }

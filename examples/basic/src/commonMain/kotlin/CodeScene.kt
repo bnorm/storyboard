@@ -81,6 +81,7 @@ fun StoryboardBuilder.CodeScene() = scene(
     ),
     enterTransition = SceneEnter(alignment = Alignment.CenterEnd),
     exitTransition = SceneExit(alignment = Alignment.CenterEnd),
+    title = "Code",
 ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Header { Text("Code Scene") }

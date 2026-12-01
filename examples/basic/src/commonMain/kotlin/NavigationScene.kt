@@ -15,6 +15,7 @@ import dev.bnorm.storyboard.toValue
 
 fun StoryboardBuilder.NavigationScene() = scene(
     frameCount = 5,
+    title = "Navigation",
 ) {
     val currentState = transition.currentState.toValue()
 
