@@ -95,6 +95,12 @@ internal fun EaselOverviewInternal(
                     ColumnHeader(
                         title = column.scene.title,
                         subtitle = column.subtitle,
+                        // Select the column's first frame. Empty columns have nothing to select.
+                        onClick = {
+                            if (column.items.isNotEmpty()) {
+                                overviewState.jumpTo(columnIndex, 0)
+                            }
+                        },
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .width(itemSize.width)
@@ -135,12 +141,13 @@ internal fun EaselOverviewInternal(
 
 /**
  * Header for a scene column. Shows the scene [title] if set and the slide-range [subtitle].
- * Draws nothing when both are null.
+ * Draws nothing when both are null. Clicking it calls [onClick].
  */
 @Composable
 private fun ColumnHeader(
     title: String?,
     subtitle: String?,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (title == null && subtitle == null) {
@@ -151,9 +158,13 @@ private fun ColumnHeader(
         elevation = 4.dp,
         shape = RoundedCornerShape(8.dp),
     ) {
+        // Clickable inside the Surface so its shape clips the ripple.
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier
+                .pointerHoverIcon(PointerIcon.Hand)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         ) {
             if (title != null) {
                 Text(title, style = MaterialTheme.typography.subtitle1, textAlign = TextAlign.Center, maxLines = 1)
