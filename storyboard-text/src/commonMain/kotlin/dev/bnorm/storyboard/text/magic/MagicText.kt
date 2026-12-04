@@ -9,6 +9,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.AnnotatedString
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -69,8 +70,90 @@ fun MagicText(
     fadeDurationMillis: Int = DefaultFadeDurationMillis,
     delayDurationMillis: Int = DefaultDelayDurationMillis,
 ) {
+    val moveDelay = delayDurationMillis + fadeDurationMillis
+    val fadeInDelay = 2 * delayDurationMillis + fadeDurationMillis + moveDurationMillis
+    MagicText(
+        transition = transition,
+        modifier = modifier,
+        moveSpec = tween(moveDurationMillis, delayMillis = moveDelay, easing = EaseInOut),
+        fadeOutSpec = tween(fadeDurationMillis, easing = EaseOutCubic),
+        fadeInSpec = tween(fadeDurationMillis, delayMillis = fadeInDelay, easing = EaseInCubic),
+        crossFadeSpec = tween(moveDurationMillis, delayMillis = moveDelay, easing = EaseInOut),
+    )
+}
+
+/**
+ * Animates changes to [text] with a separate animation spec for each part of the change.
+ *
+ * Each spec sets its own delay, so the parts can run one after another or at the same time. The default specs have no
+ * delays, so this runs the fade out, move and fade in at the same time:
+ * ```kotlin
+ * MagicText(text, moveSpec = tween(DefaultMoveDurationMillis, easing = EaseInOut))
+ * ```
+ *
+ * [moveSpec] has no default, so calls without it resolve to the duration overloads.
+ *
+ * @param moveSpec animates the bounds of words that stay between states.
+ * @param fadeOutSpec fades out words that leave.
+ * @param fadeInSpec fades in words that arrive.
+ * @param crossFadeSpec cross-fades words that stay but change style. Match its duration and delay to [moveSpec].
+ */
+@Composable
+fun MagicText(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    moveSpec: FiniteAnimationSpec<Rect>,
+    fadeOutSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseOutCubic),
+    fadeInSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseInCubic),
+    crossFadeSpec: FiniteAnimationSpec<Float> = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+) {
+    val words = remember(text) { text.toWords() }
+    val transition = updateTransition(words)
+    MagicText(transition, modifier, moveSpec, fadeOutSpec, fadeInSpec, crossFadeSpec)
+}
+
+/** Same as the [AnnotatedString] spec overload of [MagicText], driven by [transition]. */
+@Composable
+@JvmName("MagicTextAnnotatedString")
+fun MagicText(
+    transition: Transition<AnnotatedString>,
+    modifier: Modifier = Modifier,
+    moveSpec: FiniteAnimationSpec<Rect>,
+    fadeOutSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseOutCubic),
+    fadeInSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseInCubic),
+    crossFadeSpec: FiniteAnimationSpec<Float> = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+) {
+    val worlds = transition.createChildTransition { remember(it) { it.toWords() } }
+    MagicText(worlds, modifier, moveSpec, fadeOutSpec, fadeInSpec, crossFadeSpec)
+}
+
+/** Same as the [AnnotatedString] spec overload of [MagicText], driven by [tokenizedText]. */
+@Composable
+fun MagicText(
+    tokenizedText: List<AnnotatedString>,
+    modifier: Modifier = Modifier,
+    moveSpec: FiniteAnimationSpec<Rect>,
+    fadeOutSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseOutCubic),
+    fadeInSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseInCubic),
+    crossFadeSpec: FiniteAnimationSpec<Float> = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+) {
+    val transition = updateTransition(tokenizedText)
+    MagicText(transition, modifier, moveSpec, fadeOutSpec, fadeInSpec, crossFadeSpec)
+}
+
+/** Same as the [AnnotatedString] spec overload of [MagicText], driven by [transition]. */
+@Composable
+@JvmName("MagicTextList")
+fun MagicText(
+    transition: Transition<List<AnnotatedString>>,
+    modifier: Modifier = Modifier,
+    moveSpec: FiniteAnimationSpec<Rect>,
+    fadeOutSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseOutCubic),
+    fadeInSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseInCubic),
+    crossFadeSpec: FiniteAnimationSpec<Float> = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+) {
     val child = transition.createSharedTextTransition()
-    MagicTextInternal(child, modifier, fadeDurationMillis, moveDurationMillis, delayDurationMillis)
+    MagicTextInternal(child, modifier, moveSpec, fadeOutSpec, fadeInSpec, crossFadeSpec)
 }
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -78,19 +161,15 @@ fun MagicText(
 private fun MagicTextInternal(
     transition: Transition<List<SharedText>>,
     modifier: Modifier,
-    fadeDuration: Int, // Millis
-    moveDuration: Int, // Millis
-    delayDuration: Int, // Millis
+    moveSpec: FiniteAnimationSpec<Rect>,
+    fadeOutSpec: FiniteAnimationSpec<Float>,
+    fadeInSpec: FiniteAnimationSpec<Float>,
+    crossFadeSpec: FiniteAnimationSpec<Float>,
 ) {
-    val moveDelay = delayDuration + fadeDuration
-    val fadeInDelay = 2 * delayDuration + fadeDuration + moveDuration
-
     SharedTransitionLayout(modifier) {
         transition.AnimatedContent(
             transitionSpec = {
-                fadeIn(tween(fadeDuration, delayMillis = fadeInDelay, easing = EaseInCubic)) togetherWith
-                        fadeOut(tween(fadeDuration, easing = EaseOutCubic)) using
-                        SizeTransform(clip = false)
+                fadeIn(fadeInSpec) togetherWith fadeOut(fadeOutSpec) using SizeTransform(clip = false)
             },
             modifier = Modifier.wrapContentSize(align = Alignment.TopStart, unbounded = true)
         ) { parts ->
@@ -102,15 +181,9 @@ private fun MagicTextInternal(
                     Modifier.sharedBounds(
                         rememberSharedContentState(key),
                         animatedVisibilityScope = this@AnimatedContent,
-                        enter =
-                            if (crossFade) fadeIn(tween(moveDuration, delayMillis = moveDelay, easing = EaseInOut))
-                            else EnterTransition.None,
-                        exit =
-                            if (crossFade) fadeOut(tween(moveDuration, delayMillis = moveDelay, easing = EaseInOut))
-                            else ExitTransition.None,
-                        boundsTransform = { _, _ ->
-                            tween(moveDuration, delayMillis = moveDelay, easing = EaseInOut)
-                        },
+                        enter = if (crossFade) { fadeIn(crossFadeSpec) } else { EnterTransition.None },
+                        exit = if (crossFade) { fadeOut(crossFadeSpec) } else { ExitTransition.None },
+                        boundsTransform = { _, _ -> moveSpec },
                     )
                 }
             }
