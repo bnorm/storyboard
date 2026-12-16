@@ -15,15 +15,27 @@ import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
+import kotlin.math.exp
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.*
 import dev.bnorm.storyboard.Frame
@@ -53,12 +65,22 @@ internal fun EaselOverviewInternal(
         overviewState.jumpTo(columnIndex, itemIndex)
     }
 
-    BoxWithConstraints(modifier = modifier.onOverviewNavigation(overviewState, onExitOverview)) {
+    BoxWithConstraints(
+        modifier = modifier
+            .onOverviewNavigation(overviewState, onExitOverview)
+            .overviewZoom(overviewState)
+    ) {
         val viewSize = DpSize(maxWidth, maxHeight)
+
+        // Zoom scales the real layout size so scrolling, centering, and hit testing stay correct.
         val itemSize = calculateItemSize(
             viewSize = viewSize,
             itemSize = animatic.storyboard.format.size
-        )
+        ) * overviewState.zoom
+
+        // Desktop trackpad pinch arrives through a platform gesture API, not pointer events.
+        // Anchored at the pointer so pinch zooms where the mouse is.
+        PinchZoomEffect { overviewState.zoomBy(it, anchor = overviewState.pointerPosition) }
 
         val hState = rememberOverviewSceneScroll(viewSize, itemSize, overviewState)
 
@@ -70,6 +92,14 @@ internal fun EaselOverviewInternal(
                 val isCurrentColumn = columnIndex == overviewState.currentColumnIndex
                 val verticalPaddingDp = (maxHeight - itemSize.height).coerceAtLeast(0.dp) / 2
                 val vState = rememberOverviewStateScroll(itemSize, column)
+
+                with(LocalDensity.current) {
+                    vState.KeepAnchorOnResize(
+                        itemPx = itemSize.height.toPx(),
+                        leadingPaddingPx = verticalPaddingDp.toPx(),
+                        anchorPx = overviewState.zoomAnchor?.y ?: (maxHeight.toPx() / 2),
+                    )
+                }
 
                 // TODO how to keep the user from scrolling to a start or end frame?
                 //  - invisible padding item with different content padding?
@@ -176,6 +206,39 @@ private fun ColumnHeader(
     }
 }
 
+/**
+ * Updates [OverviewState.zoom] from multi-pointer pinch and Ctrl/Cmd + scroll, and records the
+ * pointer position for platform pinch gestures. Ctrl/Cmd + scroll zooms around the view center.
+ * Multi-pointer pinch zooms around the pointers' centroid.
+ *
+ * Runs on [PointerEventPass.Initial] so zoom events are consumed before the lazy lists scroll.
+ * Browsers report trackpad pinch as Ctrl + wheel, so the scroll branch also covers pinch on web.
+ * Single-pointer drags and plain scrolls pass through to keep panning unchanged.
+ */
+private fun Modifier.overviewZoom(overview: OverviewState): Modifier = pointerInput(overview) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            event.changes.firstOrNull()?.let { overview.pointerPosition = it.position }
+            if (event.type == PointerEventType.Scroll) {
+                val modifiers = event.keyboardModifiers
+                if (modifiers.isCtrlPressed || modifiers.isMetaPressed) {
+                    val deltaY = event.changes.sumOf { it.scrollDelta.y.toDouble() }.toFloat()
+                    // Scroll down (positive delta) zooms out.
+                    overview.zoomBy(exp(-deltaY * 0.1f))
+                    event.changes.forEach { it.consume() }
+                }
+            } else if (event.changes.count { it.pressed } >= 2) {
+                val zoomChange = event.calculateZoom()
+                if (zoomChange != 1f) {
+                    overview.zoomBy(zoomChange, anchor = event.calculateCentroid())
+                }
+                event.changes.forEach { it.consume() }
+            }
+        }
+    }
+}
+
 @Composable
 private fun rememberOverviewSceneScroll(
     viewSize: DpSize,
@@ -187,8 +250,19 @@ private fun rememberOverviewSceneScroll(
 
     val hIndex = overview.currentColumnIndex
     val hState = rememberLazyListState(hIndex, -horizontalScrollOffset.toInt())
-    LaunchedEffect(hIndex, horizontalScrollOffset) {
-        hState.animateScrollToItem(hIndex, -horizontalScrollOffset.toInt())
+    // Only re-center when the selected column changes. Size changes (zoom, window resize)
+    // keep the zoom anchor fixed through KeepAnchorOnResize instead.
+    val currentOffset by rememberUpdatedState(horizontalScrollOffset)
+    LaunchedEffect(hIndex) {
+        hState.animateScrollToItem(hIndex, -currentOffset.toInt())
+    }
+
+    with(LocalDensity.current) {
+        hState.KeepAnchorOnResize(
+            itemPx = itemSize.width.toPx(),
+            leadingPaddingPx = 0f,
+            anchorPx = overview.zoomAnchor?.x ?: (viewSize.width.toPx() / 2),
+        )
     }
 
     return hState
@@ -206,11 +280,41 @@ private fun rememberOverviewStateScroll(
 
     val vIndex = column.currentItemIndex + if (column.start) 1 else 0
     val vState = rememberLazyListState(vIndex, -verticalScrollOffset.toInt())
-    LaunchedEffect(vIndex, verticalScrollOffset) {
-        vState.animateScrollToItem(vIndex, -verticalScrollOffset.toInt())
+    
+    // Only re-center when the selected item changes. Zoom is handled by KeepAnchorOnResize.
+    val currentOffset by rememberUpdatedState(verticalScrollOffset)
+    LaunchedEffect(vIndex) {
+        vState.animateScrollToItem(vIndex, -currentOffset.toInt())
     }
 
     return vState
+}
+
+/**
+ * Keeps the content under [anchorPx] fixed when the uniform item size changes, such as on zoom.
+ *
+ * [itemPx] is the size of every item along the scroll axis. [leadingPaddingPx] is the list's
+ * content padding before the first item, which may change with the item size. [anchorPx] is the
+ * viewport position, measured from the viewport start, that stays fixed. The scroll is adjusted
+ * in a [SideEffect] with [LazyListState.requestScrollToItem], so it applies in the same frame as
+ * the new item size.
+ */
+@Composable
+private fun LazyListState.KeepAnchorOnResize(itemPx: Float, leadingPaddingPx: Float, anchorPx: Float) {
+    val previous = remember { floatArrayOf(itemPx, leadingPaddingPx) }
+    SideEffect {
+        val oldItemPx = previous[0]
+        val oldPaddingPx = previous[1]
+        if (oldItemPx != itemPx && oldItemPx > 0f && itemPx > 0f) {
+            // Anchor position in item space (items laid end to end, padding excluded).
+            val anchor = firstVisibleItemIndex * oldItemPx + firstVisibleItemScrollOffset + anchorPx - oldPaddingPx
+            val start = (anchor * (itemPx / oldItemPx) - (anchorPx - leadingPaddingPx)).coerceAtLeast(0f)
+            val index = (start / itemPx).toInt()
+            requestScrollToItem(index, (start - index * itemPx).roundToInt())
+        }
+        previous[0] = itemPx
+        previous[1] = leadingPaddingPx
+    }
 }
 
 @Composable

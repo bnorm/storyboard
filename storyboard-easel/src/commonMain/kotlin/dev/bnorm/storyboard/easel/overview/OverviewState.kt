@@ -1,6 +1,7 @@
 package dev.bnorm.storyboard.easel.overview
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.geometry.Offset
 import dev.bnorm.storyboard.Scene
 import dev.bnorm.storyboard.Storyboard
 import kotlinx.collections.immutable.ImmutableList
@@ -11,6 +12,25 @@ internal class OverviewState internal constructor(
     internal val columns: List<SceneColumn<*>>,
 ) {
     internal var currentColumnIndex by mutableStateOf(0)
+
+    /** Scale factor for overview item size, adjusted by pinch or Ctrl/Cmd + scroll. */
+    internal var zoom by mutableFloatStateOf(1f)
+
+    /**
+     * Point in overview coordinates that stays fixed during the latest zoom, or null for the
+     * view center. Plain field: it is only read while recomposing for a [zoom] change.
+     */
+    internal var zoomAnchor: Offset? = null
+        private set
+
+    /** Last known pointer position in overview coordinates, used to anchor platform pinch. */
+    internal var pointerPosition: Offset? = null
+
+    /** Multiplies [zoom] by [factor], clamped to a usable range, keeping [anchor] fixed on screen. */
+    internal fun zoomBy(factor: Float, anchor: Offset? = null) {
+        zoomAnchor = anchor
+        zoom = (zoom * factor).coerceIn(0.25f, 3f)
+    }
     internal val currentItem: StateItem<*>
         get() = columns[currentColumnIndex].let { it.items[it.currentItemIndex] }
 
