@@ -85,13 +85,19 @@ fun MagicText(
 /**
  * Animates changes to [text] with a separate animation spec for each part of the change.
  *
- * Each spec sets its own delay, so the parts can run one after another or at the same time. The default specs have no
- * delays, so this runs the fade out, move and fade in at the same time:
+ * Each spec sets its own delay, so the parts can run one after another or at the same time. This runs the fade out,
+ * move and fade in at the same time:
  * ```kotlin
- * MagicText(text, moveSpec = tween(DefaultMoveDurationMillis, easing = EaseInOut))
+ * MagicText(
+ *     text,
+ *     moveSpec = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+ *     fadeOutSpec = tween(DefaultFadeDurationMillis, easing = EaseOutCubic),
+ *     fadeInSpec = tween(DefaultFadeDurationMillis, easing = EaseInCubic),
+ *     crossFadeSpec = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+ * )
  * ```
  *
- * [moveSpec] has no default, so calls without it resolve to the duration overloads.
+ * The specs have no defaults, so calls without them resolve to the duration overloads.
  *
  * @param moveSpec animates the bounds of words that stay between states.
  * @param fadeOutSpec fades out words that leave.
@@ -103,9 +109,9 @@ fun MagicText(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     moveSpec: FiniteAnimationSpec<Rect>,
-    fadeOutSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseOutCubic),
-    fadeInSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseInCubic),
-    crossFadeSpec: FiniteAnimationSpec<Float> = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+    fadeOutSpec: FiniteAnimationSpec<Float>,
+    fadeInSpec: FiniteAnimationSpec<Float>,
+    crossFadeSpec: FiniteAnimationSpec<Float>,
 ) {
     val words = remember(text) { text.toWords() }
     val transition = updateTransition(words)
@@ -119,9 +125,9 @@ fun MagicText(
     transition: Transition<AnnotatedString>,
     modifier: Modifier = Modifier,
     moveSpec: FiniteAnimationSpec<Rect>,
-    fadeOutSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseOutCubic),
-    fadeInSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseInCubic),
-    crossFadeSpec: FiniteAnimationSpec<Float> = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+    fadeOutSpec: FiniteAnimationSpec<Float>,
+    fadeInSpec: FiniteAnimationSpec<Float>,
+    crossFadeSpec: FiniteAnimationSpec<Float>,
 ) {
     val worlds = transition.createChildTransition { remember(it) { it.toWords() } }
     MagicText(worlds, modifier, moveSpec, fadeOutSpec, fadeInSpec, crossFadeSpec)
@@ -133,9 +139,9 @@ fun MagicText(
     tokenizedText: List<AnnotatedString>,
     modifier: Modifier = Modifier,
     moveSpec: FiniteAnimationSpec<Rect>,
-    fadeOutSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseOutCubic),
-    fadeInSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseInCubic),
-    crossFadeSpec: FiniteAnimationSpec<Float> = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+    fadeOutSpec: FiniteAnimationSpec<Float>,
+    fadeInSpec: FiniteAnimationSpec<Float>,
+    crossFadeSpec: FiniteAnimationSpec<Float>,
 ) {
     val transition = updateTransition(tokenizedText)
     MagicText(transition, modifier, moveSpec, fadeOutSpec, fadeInSpec, crossFadeSpec)
@@ -148,9 +154,9 @@ fun MagicText(
     transition: Transition<List<AnnotatedString>>,
     modifier: Modifier = Modifier,
     moveSpec: FiniteAnimationSpec<Rect>,
-    fadeOutSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseOutCubic),
-    fadeInSpec: FiniteAnimationSpec<Float> = tween(DefaultFadeDurationMillis, easing = EaseInCubic),
-    crossFadeSpec: FiniteAnimationSpec<Float> = tween(DefaultMoveDurationMillis, easing = EaseInOut),
+    fadeOutSpec: FiniteAnimationSpec<Float>,
+    fadeInSpec: FiniteAnimationSpec<Float>,
+    crossFadeSpec: FiniteAnimationSpec<Float>,
 ) {
     val child = transition.createSharedTextTransition()
     MagicTextInternal(child, modifier, moveSpec, fadeOutSpec, fadeInSpec, crossFadeSpec)
